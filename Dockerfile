@@ -6,8 +6,11 @@ RUN docker-php-ext-install mysqli pdo pdo_mysql \
 
 COPY . /var/www/html/
 
-RUN mkdir -p /var/www/html/uploads/profiles \
+RUN printf '#!/bin/sh\nset -e\nfor var in DB_HOST DB_PORT DB_NAME DB_USER DB_PASS DB_SSL DB_SSL_CA; do\n  val=\n  if [ -n "" ]; then\n    export "="\n  fi\ndone\nexec apache2-foreground\n' > /usr/local/bin/start-app.sh \
+    && chmod +x /usr/local/bin/start-app.sh \
+    && mkdir -p /var/www/html/uploads/profiles \
     && chown -R www-data:www-data /var/www/html/uploads \
     && chmod -R 775 /var/www/html/uploads
 
 EXPOSE 80
+CMD ["/usr/local/bin/start-app.sh"]
